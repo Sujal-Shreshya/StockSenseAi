@@ -1,14 +1,14 @@
 import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-const client = axios.create({ baseURL: '/api', withCredentials: true, headers: { 'Content-Type': 'application/json' } });
+const client = axios.create({ baseURL: '/api', timeout: 40_000, withCredentials: true, headers: { 'Content-Type': 'application/json' } });
 export async function api(path, method = 'GET', body) {
     try {
         const response = await client.request({ url: path, method, data: body });
         return response.data;
     }
     catch (error) {
-        const message = error.response?.data?.message ?? (error.response ? `Request failed (${error.response.status})` : 'Could not reach StockSense. Check the API and database connection.');
+        const message = error.response?.data?.message ?? (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT' ? 'StockSense took too long to respond. Please try again.' : error.response ? `Request failed (${error.response.status})` : 'Could not reach StockSense. Check the API and database connection.');
         throw new Error(message);
     }
 }

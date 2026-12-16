@@ -34,11 +34,13 @@ async function askAI(instructions, input, format) {
       model: provider.model,
       system_instruction: instructions,
       input,
-      generation_config: { max_output_tokens: 700, thinking_level: 'low' },
+      generation_config: { max_output_tokens: 400, thinking_level: 'low' },
     }
     if (format?.schema) payload.response_format = { type: 'text', mime_type: 'application/json', schema: format.schema }
     const response = await axios.post('https://generativelanguage.googleapis.com/v1beta/interactions', payload, {
-      timeout: 45_000,
+      // Keep chat responsive when Gemini is unavailable; the caller falls back
+      // to the deterministic answer built from the retrieved market snapshot.
+      timeout: 12_000,
       headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'Api-Revision': '2026-05-20', 'Content-Type': 'application/json' },
     })
     const body = response.data

@@ -10,6 +10,7 @@ export default function Assistant() {
     const [question, setQuestion] = useState('');
     const [messages, setMessages] = useState([{ role: 'assistant', text: 'Ask me about a stock’s indicators, recent price context, or a market concept. I will use the selected ticker’s retrieved market snapshot and explain when the data cannot answer your question.' }]);
     const [sending, setSending] = useState(false);
+    const [slowReply, setSlowReply] = useState(false);
     const [error, setError] = useState(null);
     const stocks = useGet('/market/search', 60000);
     const quote = useGet(`/market/quote/${symbol}`, 30000);
@@ -24,6 +25,8 @@ export default function Assistant() {
         setQuestion('');
         setError(null);
         setSending(true);
+        setSlowReply(false);
+        const slowReplyTimer = window.setTimeout(() => setSlowReply(true), 8000);
         try {
             const context = messages.slice(1).slice(-8).map(({ role, text: line }) => ({ role, text: line }));
             const result = await api('/ai/chat', 'POST', { symbol, message: text, history: context });
@@ -33,6 +36,8 @@ export default function Assistant() {
             setError(reason);
         }
         finally {
+            window.clearTimeout(slowReplyTimer);
+            setSlowReply(false);
             setSending(false);
         }
     };
@@ -46,7 +51,7 @@ export default function Assistant() {
         <div className="chat-context"><span className="ticker-logo">{symbol[0]}</span><span><b>{quote.data?.name ?? symbol}</b><small>{quote.data ? `Latest ${quote.data.currency} ${Number(quote.data.price).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : 'Loading selected stock quote'}</small></span><SourceBadge source={quote.data?.source} updatedAt={quote.data?.updatedAt}/></div>
         <div className="chat-feed" ref={feed}>
           {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={index}><span className="chat-avatar">{message.role === 'assistant' ? <Bot size={15}/> : <UserRound size={15}/>}</span><div className="chat-bubble"><p>{message.text}</p>{message.source && <small>{message.provider} · {message.source}{message.updatedAt ? ` · ${new Date(message.updatedAt).toLocaleTimeString()}` : ''}</small>}</div></div>)}
-          {sending && <div className="chat-message assistant"><span className="chat-avatar"><Bot size={15}/></span><div className="typing-dots"><i /><i /><i /></div></div>}
+          {sending && <div className="chat-message assistant"><span className="chat-avatar"><Bot size={15}/></span><div className="typing-dots"><i /><i /><i />{slowReply && <span>Gemini is taking longer. A data-backed fallback will appear if it does not respond.</span>}</div></div>}
         </div>
         <ErrorText error={error}/>
         <div className="prompt-suggestions"><span>Try asking</span>{['Explain RSI in simple terms', 'Why is this stock falling?', 'What are the main technical risks?'].map((prompt) => <button key={prompt} onClick={() => send(undefined, prompt)} disabled={sending}>{prompt}</button>)}</div>
