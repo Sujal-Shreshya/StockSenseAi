@@ -31,7 +31,6 @@ export default function Dashboard() {
     const chartIntervalLabel = candleInterval === '15m' ? '15m' : period === '1D' ? '5m' : period === '1W' ? '30m' : period === '5Y' ? '1W' : '1D';
     const [moverType, setMoverType] = useState('gainers');
     const recentMovers = moverType === 'gainers' ? (data?.gainers ?? []) : (data?.losers ?? []);
-    const providerSources = [...new Set(stocks.map((item) => item.source))];
 
     useEffect(() => {
         setLiveTick(null);
@@ -117,6 +116,5 @@ export default function Dashboard() {
         </Link>)}</div> : <div className="empty-state"><p>Your watchlist is ready for your first stock.</p><Link to="/markets">Browse the market <ArrowRight size={13}/></Link></div>}
       </Panel>
     </div>
-    {providerSources.some((source) => source.includes('Demo')) && <div className="demo-note"><b>Some symbols are using demo fallback data.</b> A configured API key can still be rejected or lack access to specific data. Check the backend terminal for provider errors; demo prices are not live.</div>}
   </>;
 }
