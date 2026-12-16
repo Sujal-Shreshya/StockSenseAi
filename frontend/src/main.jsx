@@ -89,7 +89,7 @@ function Shell({ user }) {
           <div className="market-mini"><span className="pulse-dot"/><span>{status}</span><span className="mini-region">IN · US</span></div>
           <div className="sidebar-user">
             <span className="avatar">{String(user.name || user.email).slice(0, 1).toUpperCase()}</span>
-            <span className="user-label"><b>{user.name}</b><small>{user.role === 'admin' ? 'Project administrator' : 'Investor workspace'}</small></span>
+            <span className="user-label"><b>{user.name}</b></span>
             <button className="icon-button logout" aria-label="Log out" title="Log out" onClick={() => logout.mutate(['/auth/logout'], { onSuccess: () => window.location.assign('/') })}>
               <LogOut size={16}/>
             </button>
@@ -126,7 +126,7 @@ function Shell({ user }) {
               <Route path="*" element={<Dashboard />}/>
             </Routes>
           </Suspense>
-          <footer className="app-footer"><span>StockSense AI · MCA end-semester project</span><span>Market insights are informational, not investment advice.</span></footer>
+          <footer className="app-footer"><span>StockSense AI</span><span>Market insights are informational, not investment advice.</span></footer>
         </main>
       </section>
       <Toaster position="top-right" toastOptions={{ duration: 3500, style: { background: '#14212a', color: '#edf4f5', border: '1px solid #263b45' } }}/>
