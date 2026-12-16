@@ -117,6 +117,6 @@ export default function Dashboard() {
         </Link>)}</div> : <div className="empty-state"><p>Your watchlist is ready for your first stock.</p><Link to="/markets">Browse the market <ArrowRight size={13}/></Link></div>}
       </Panel>
     </div>
-    {providerSources.some((source) => source.includes('Demo')) && <div className="demo-note"><b>Demo data is active.</b> It is clearly marked and is not a live quote. Add a Twelve Data API key in <code>server/.env</code> to connect your provider plan.</div>}
+    {providerSources.some((source) => source.includes('Demo')) && <div className="demo-note"><b>Some symbols are using demo fallback data.</b> A configured API key can still be rejected or lack access to specific data. Check the backend terminal for provider errors; demo prices are not live.</div>}
   </>;
 }
