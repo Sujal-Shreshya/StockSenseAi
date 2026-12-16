@@ -40,7 +40,7 @@ export default function Assistant() {
     <PageHeading eyebrow="ASK WITH MARKET CONTEXT" title="AI financial assistant" description="A plain-language way to explore the selected stock’s retrieved data and technical indicators."/>
     <div className="assistant-layout">
       <Panel className="chat-panel">
-        <div className="chat-topline"><div><span className="assistant-orb"><Bot size={17}/></span><span><b>StockSense assistant</b><small>OpenAI when configured · data-backed demo fallback</small></span></div>
+        <div className="chat-topline"><div><span className="assistant-orb"><Bot size={17}/></span><span><b>StockSense assistant</b><small>Gemini or OpenAI when configured · data-backed fallback</small></span></div>
           <label>Stock context<select value={symbol} onChange={(event) => setSymbol(event.target.value)}>{(stocks.data?.items ?? []).map((item) => <option key={item.symbol} value={item.symbol}>{item.symbol} · {item.name}</option>)}</select></label>
         </div>
         <div className="chat-context"><span className="ticker-logo">{symbol[0]}</span><span><b>{quote.data?.name ?? symbol}</b><small>{quote.data ? `Latest ${quote.data.currency} ${Number(quote.data.price).toLocaleString('en-US', { maximumFractionDigits: 2 })}` : 'Loading selected stock quote'}</small></span><SourceBadge source={quote.data?.source} updatedAt={quote.data?.updatedAt}/></div>

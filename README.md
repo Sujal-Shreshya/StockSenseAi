@@ -35,18 +35,20 @@ Copy `server/.env.example` to `server/.env` and set the keys on the server only.
 | `TWELVE_DATA_STREAM_MAX_SYMBOLS` | Maximum distinct stock charts streamed at once; keep this within your plan's WebSocket allowance (default `8`) |
 | `OPENAI_API_KEY` | Optional OpenAI Responses API for generated analysis and chat |
 | `OPENAI_MODEL` | Model name, default `gpt-4.1-mini` |
+| `GEMINI_API_KEY` | Optional Gemini API key; takes priority when both AI providers are configured |
+| `GEMINI_MODEL` | Gemini model name, default `gemini-3.8-flash` |
 | `NEWS_API_KEY` | Reserved for a news provider adapter; the current feed uses verified Yahoo Finance article links |
 | `MARKET_DATA` | Set to `demo` to force the clearly labeled demo feed |
 | `ADMIN_EMAIL` | Optional email to grant the administrator role at registration |
 | `RESET_EMAIL_WEBHOOK` | Optional private email-delivery webhook for password resets |
 
-When Twelve Data is unavailable, the app tries Yahoo Finance's latest available feed and labels it as delayed. If neither provider returns data, it shows the labeled demo feed. AI endpoints use an explainable indicator-based fallback when an OpenAI key is not configured. No fake news headlines are generated; the news page shows an empty state when the provider has no articles.
+When Twelve Data is unavailable, the app tries Yahoo Finance's latest available feed and labels it as delayed. If neither provider returns data, it shows the labeled demo feed. AI endpoints use Gemini when `GEMINI_API_KEY` is configured, otherwise OpenAI when `OPENAI_API_KEY` is configured; when neither is set, they use an explainable indicator-based fallback. No fake news headlines are generated; the news page shows an empty state when the provider has no articles.
 
 ## Main modules
 
 - **Market dashboard and explorer:** Indian NSE and US NASDAQ/NYSE equities, market indices, movers, price history, exchange filters, and source timestamps.
 - **Stock intelligence:** RSI, MACD, SMA/EMA, Bollinger bands, average volume, annualized historical volatility, and recent support/resistance observations. Each signal shows the indicators behind it.
-- **AI assistant and comparison:** OpenAI-powered when configured, with a data-backed rules demo when it is not. Prompts pass retrieved market snapshots and instruct the model not to invent figures or news.
+- **AI assistant and comparison:** Gemini or OpenAI when configured, with a data-backed rules fallback when neither is set. Prompts pass retrieved market snapshots and instruct the model not to invent figures or news.
 - **Paper trading:** Separate INR and USD cash accounts, virtual buy/sell orders, weighted average cost, realized and unrealized P&L, and transaction history. Atlas and the included Docker setup use MongoDB transactions.
 - **Watchlist, portfolio risk, and news:** Saved symbols, sector exposure, concentration and drawdown methodology, and linked provider headlines.
 - **Accounts and administration:** Password hashing, JWT HttpOnly cookies, reset flow, first-account administrator bootstrap, protected admin routes, and basic application statistics.
@@ -62,10 +64,10 @@ flowchart LR
   E --> M[(MongoDB Atlas or local replica set)]
   E --> T[Twelve Data]
   E --> Y[Yahoo Finance fallback]
-  E --> O[OpenAI Responses API]
+  E --> O[Gemini Interactions API or OpenAI Responses API]
 ```
 
-The browser only calls the StockSense API. Market and OpenAI credentials stay in the server environment. MongoDB stores accounts, separate currency portfolios, holdings, trades, watchlists, cached market data, AI analyses, news and notifications. A unique index protects each user's holding and watchlist entry from duplicates. Paper orders run inside MongoDB transactions.
+The browser only calls the StockSense API. Market and AI credentials stay in the server environment. MongoDB stores accounts, separate currency portfolios, holdings, trades, watchlists, cached market data, AI analyses, news and notifications. A unique index protects each user's holding and watchlist entry from duplicates. Paper orders run inside MongoDB transactions.
 
 ## Viva demonstration
 
@@ -80,7 +82,7 @@ Useful explanation for the analysis demo: the technical snapshot is calculated f
 
 ## Tests
 
-Run `npm test` from the project root. The offline Node test suite covers virtual cash protection, average purchase price, realized profit/loss, oversell prevention, quantity validation, technical indicator calculations, explanation evidence and insufficient history. API, database, market-provider and OpenAI flows require the corresponding local database and credentials to exercise end to end.
+Run `npm test` from the project root. The offline Node test suite covers virtual cash protection, average purchase price, realized profit/loss, oversell prevention, quantity validation, technical indicator calculations, explanation evidence and insufficient history. API, database, market-provider and Gemini/OpenAI flows require the corresponding local database and credentials to exercise end to end.
 
 ## Structure
 
@@ -110,4 +112,4 @@ The API is mounted under `/api`:
 
 Use MongoDB Atlas for a hosted deployment because paper trades use multi-document MongoDB transactions. Set the production environment variables in Render, including a restricted Atlas URI, a strong `JWT_SECRET`, `FRONTEND_URL`, and provider keys. Build the frontend with `npm run build`; serve it from Express or deploy it separately to Vercel and point the Vite/API client to the deployed backend. Never put provider secrets in frontend variables.
 
-Twelve Data's quote, time-series and WebSocket endpoints are used behind a provider adapter; access, exchange coverage, and refresh frequency depend on the subscription. OpenAI calls use the Responses API from the server. See the [Twelve Data API documentation](https://twelvedata.com/docs), [Twelve Data WebSocket guide](https://twelvedata.com/docs/websocket/websocket-getting-started), and [OpenAI Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create).
+Twelve Data's quote, time-series and WebSocket endpoints are used behind a provider adapter; access, exchange coverage, and refresh frequency depend on the subscription. Gemini calls use the Interactions API from the server, or OpenAI uses the Responses API when Gemini is not configured. See the [Twelve Data API documentation](https://twelvedata.com/docs), [Twelve Data WebSocket guide](https://twelvedata.com/docs/websocket/websocket-getting-started), [Gemini Interactions API documentation](https://ai.google.dev/gemini-api/docs/text-generation), and [OpenAI Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create).

@@ -14,7 +14,7 @@ import News from '../models/News.js'
 import SupportedSymbol from '../models/SupportedSymbol.js'
 import { requireAdmin, requireAuth } from '../middleware/auth.js'
 import { getDataProviderStatus, getHistory, getMarketOverview, getQuote, normalizeSymbol, searchStocks, setSymbolEnabled, stockInfo, supportedIndexes, supportedStocks } from '../market.js'
-import { answerAssistant, compareStocks, generateAnalysis, generateMarketBrief, summarizeArticle } from '../services/aiService.js'
+import { answerAssistant, compareStocks, generateAnalysis, generateMarketBrief, getAIProviderStatus, summarizeArticle } from '../services/aiService.js'
 import { calculateIndicators } from '../services/technicalService.js'
 import { getNews } from '../services/newsService.js'
 import { createPortfolios, executeTrade, portfolioSnapshot, riskSnapshot, tradeHistory } from '../services/tradingService.js'
@@ -33,7 +33,10 @@ const cookieOptions = () => ({ httpOnly: true, secure: process.env.NODE_ENV === 
 const jwtSecret = () => process.env.JWT_SECRET || 'stocksense-local-development-secret-change-me'
 const publicUser = (user) => ({ id: user._id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt })
 
-router.get('/health', (_req, res) => res.json({ status: 'ok', database: 'connected', market: getDataProviderStatus(), ai: process.env.OPENAI_API_KEY ? 'configured' : 'demo fallback' }))
+router.get('/health', (_req, res) => {
+  const ai = getAIProviderStatus()
+  res.json({ status: 'ok', database: 'connected', market: getDataProviderStatus(), ai: ai.configured ? 'configured' : 'demo fallback', aiProvider: ai.provider, aiModel: ai.model })
+})
 
 router.post('/auth/register', authLimit,
   body('name').trim().isLength({ min: 2, max: 60 }).withMessage('Name must be between 2 and 60 characters.'),
@@ -278,7 +281,8 @@ router.patch('/admin/users/:id', requireAuth, requireAdmin,
   }))
 router.get('/admin/statistics', requireAuth, requireAdmin, wrap(async (_req, res) => {
   const [users, transactions, stocks] = await Promise.all([User.countDocuments(), Transaction.countDocuments(), Promise.resolve(supportedStocks.length)])
-  res.json({ users, transactions, supportedStocks: stocks, supportedIndexes: supportedIndexes.length, database: 'connected', marketProvider: getDataProviderStatus(), ai: process.env.OPENAI_API_KEY ? 'configured' : 'demo fallback' })
+  const ai = getAIProviderStatus()
+  res.json({ users, transactions, supportedStocks: stocks, supportedIndexes: supportedIndexes.length, database: 'connected', marketProvider: getDataProviderStatus(), ai: ai.configured ? 'configured' : 'demo fallback', aiProvider: ai.provider, aiModel: ai.model })
 }))
 router.get('/admin/symbols', requireAuth, requireAdmin, wrap(async (_req, res) => {
   const overrides = await SupportedSymbol.find().lean()
