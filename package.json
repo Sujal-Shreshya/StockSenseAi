@@ -1,0 +1,13 @@
+{
+  "name": "stocksense-ai",
+  "private": true,
+  "workspaces": ["frontend", "server"],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev --workspace stocksense-api\" \"npm run dev --workspace stocksense-web\"",
+    "build": "npm run build --workspace stocksense-web",
+    "start": "npm run start --workspace stocksense-api",
+    "test": "npm run test --workspace stocksense-api"
+  },
+  "devDependencies": { "concurrently": "^9.2.1" },
+  "engines": { "node": "^20.19.0 || >=22.12.0" }
+}

@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+.secret_key
+coverage/
+server/.env
+*.log
+.env
+!.env.example
+frontend/dist/
